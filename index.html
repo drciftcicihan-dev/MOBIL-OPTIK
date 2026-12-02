@@ -459,7 +459,7 @@
       </div>
 
       <!-- KAMERA VE GÖRSEL YÜKLEME AKSİYON BUTONLARI -->
-      <section class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <button
           type="button"
           id="btnOpenCamera"
@@ -467,7 +467,7 @@
         >
           <span class="text-2xl">📷</span>
           <div class="text-left">
-            <div>Telefon Kamerasını Aç (Otomatik Tarama)</div>
+            <div>Telefon Kamerasını Aç</div>
             <div class="text-[11px] font-semibold text-blue-200">Netlik ve 4 köşe kare algılandığında otomatik okur ve kaydeder</div>
           </div>
         </button>
@@ -480,10 +480,22 @@
           <span class="text-2xl" aria-hidden="true">🖼️</span>
           <span class="text-left block">
             <span class="block">Galeriden / Dosyadan Optik Form Yükle</span>
-            <span class="block text-[11px] font-semibold text-emerald-100">Galeriden veya dosyadan seçilen optik formu hassas okuyup otomatik kaydeder</span>
+            <span class="block text-[11px] font-semibold text-emerald-100">Seçilen formu 4 köşe kare ve balon matrisiyle hassas tarar</span>
           </span>
           <input id="fileUploadInput" type="file" accept="image/*" title="Galeriden / Dosyadan Optik Form Yükle" class="hidden" />
         </label>
+
+        <button
+          type="button"
+          id="btnGenerateRandomTestForm"
+          class="p-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 active:scale-[0.98] text-slate-950 font-black shadow-lg flex items-center justify-center gap-3 transition text-sm sm:text-base border border-amber-200"
+        >
+          <span class="text-2xl">🎲</span>
+          <div class="text-left">
+            <div class="text-white drop-shadow-xs">Rastgele Optik Form Oluştur ve Test Et</div>
+            <div class="text-[11px] font-extrabold text-amber-100">4 köşe siyah kareli gerçekçi form üretir ve anında okur</div>
+          </div>
+        </button>
       </section>
 
       <!-- CANLI AKILLI KAMERA PANELİ (OTOMATİK NETLİK + KÖŞE ALGILAMA + OTO-YAKALAMA) -->
@@ -679,14 +691,28 @@
 
           <!-- Taranan / Perspektif Düzeltilmiş Optik Form Görseli -->
           <div class="space-y-2">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
               <span class="text-xs font-extrabold text-slate-700 uppercase tracking-wide">
-                Perspektif Düzeltmeli Optik Tarama Çıktısı
+                Optik Form Üzeri Renkli Sonuç Çıktısı
               </span>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <span id="scanQualityPill" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
                   4 Köşe Kilitli
                 </span>
+                <button
+                  type="button"
+                  id="btnToggleCornerCalib"
+                  class="text-xs font-extrabold text-amber-700 hover:underline hidden"
+                >
+                  📐 Köşe Hizala
+                </button>
+                <button
+                  type="button"
+                  id="btnReScanCurrentForm"
+                  class="text-xs font-extrabold text-emerald-700 hover:underline hidden"
+                >
+                  🔄 Yeniden Tara
+                </button>
                 <button
                   type="button"
                   id="btnZoomCurrentScan"
@@ -697,76 +723,44 @@
               </div>
             </div>
 
+            <!-- İsteğe Bağlı 4 Köşe İnce Ayar / Kalibrasyon Çubuğu -->
+            <div id="cornerCalibPanel" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-2.5 space-y-2 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-black text-amber-950">📐 4 Köşe Siyah Kare İnce Hizalama</span>
+                <button type="button" id="btnApplyCornerCalib" class="px-2.5 py-1 rounded-lg bg-blue-900 text-white font-extrabold text-[11px]">
+                  Uygula ve Hizala
+                </button>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
+                <label class="bg-white p-1.5 rounded-lg border border-amber-200 font-bold">
+                  Üst Kenar %
+                  <input id="calibTopPct" type="number" step="0.5" min="0" max="40" value="4.2" class="w-full mt-0.5 px-1.5 py-0.5 border rounded font-black text-slate-900" />
+                </label>
+                <label class="bg-white p-1.5 rounded-lg border border-amber-200 font-bold">
+                  Alt Kenar %
+                  <input id="calibBottomPct" type="number" step="0.5" min="60" max="100" value="95.8" class="w-full mt-0.5 px-1.5 py-0.5 border rounded font-black text-slate-900" />
+                </label>
+                <label class="bg-white p-1.5 rounded-lg border border-amber-200 font-bold">
+                  Sol Kenar %
+                  <input id="calibLeftPct" type="number" step="0.5" min="0" max="30" value="3.8" class="w-full mt-0.5 px-1.5 py-0.5 border rounded font-black text-slate-900" />
+                </label>
+                <label class="bg-white p-1.5 rounded-lg border border-amber-200 font-bold">
+                  Sağ Kenar %
+                  <input id="calibRightPct" type="number" step="0.5" min="70" max="100" value="96.2" class="w-full mt-0.5 px-1.5 py-0.5 border rounded font-black text-slate-900" />
+                </label>
+              </div>
+            </div>
+
             <div class="relative bg-slate-100 border-2 border-dashed border-slate-300 rounded-2xl min-h-[195px] flex items-center justify-center overflow-hidden p-2">
-              <div id="emptyScanPlaceholder" class="text-center text-slate-500 text-xs sm:text-sm p-4 space-y-1">
+              <div id="emptyScanPlaceholder" class="text-center text-slate-500 text-xs sm:text-sm p-4 space-y-2">
                 <div class="text-2xl">🎯</div>
                 <div class="font-bold text-slate-700">Optik form taramaya hazır</div>
-                <div>Telefon kamerasını açın veya optik formun fotoğrafını seçin. Sistem 4 köşedeki siyah kareleri bulup her balonu mikron hassasiyetinde tarar.</div>
+                <div>Telefon kamerasını açın, galeriden/dosyadan form yükleyin veya <strong>Rastgele Optik Form Oluştur ve Test Et</strong> ile anında test edin.</div>
               </div>
-              <canvas id="omrScanCanvas" class="hidden max-w-full max-h-72 rounded-xl shadow-sm object-contain"></canvas>
+              <canvas id="omrScanCanvas" class="hidden max-w-full max-h-72 rounded-xl shadow-sm object-contain cursor-pointer" title="Tam boy büyütmek için tıklayın"></canvas>
             </div>
             <p id="scanFeedbackMsg" class="text-xs text-slate-600 font-medium">
-              Hazır. Seçili sınav şablonuna göre 2 sütunlu optik matris otomatik hizalanacaktır.
-            </p>
-          </div>
-
-          <!-- Kaydet ve Temizle -->
-          <div class="flex flex-col sm:flex-row gap-3 pt-1">
-            <button
-              type="button"
-              id="btnSaveStudentResult"
-              class="flex-1 py-3.5 px-4 rounded-2xl bg-blue-900 hover:bg-blue-950 active:scale-[0.98] text-white font-black text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2"
-            >
-              <span>💾 Sonucu Listeye Kaydet</span>
-            </button>
-            <button
-              type="button"
-              id="btnResetStudentEntry"
-              class="py-3.5 px-4 rounded-2xl bg-slate-200 hover:bg-slate-300 active:scale-[0.98] text-slate-800 font-bold text-sm transition"
-            >
-              Temizle
-            </button>
-          </div>
-        </div>
-
-        <!-- SAĞ KOLON: İNTERAKTİF OPTİK CEVAP MATRİSİ (7 SÜTUN) -->
-        <div class="lg:col-span-7 bg-white rounded-3xl p-4 sm:p-6 shadow-md border border-slate-200 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
-            <div>
-              <h3 class="text-lg sm:text-xl font-black text-slate-900">
-                🔘 Soru Bazlı Optik Cevap ve Doluluk Analizi
-              </h3>
-              <p class="text-xs text-slate-500">
-                Sistemin okuduğu yanıtlar aşağıda gösterilir. Gerekirse balonlara dokunarak anında düzeltebilirsiniz.
-              </p>
-            </div>
-            <button
-              type="button"
-              id="btnDemoFillAnswers"
-              class="self-start sm:self-auto text-xs font-bold px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
-            >
-              🎲 Örnek Cevap Doldur
-            </button>
-          </div>
-
-          <div id="studentOmrMatrixGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[560px] overflow-y-auto pr-1">
-            <!-- JS ile oluşturulacak -->
-          </div>
-        </div>
-      </section>
-
-      <!-- NET SAYISINA GÖRE SIRALAMA LİSTESİ -->
-      <section class="bg-white rounded-3xl p-4 sm:p-6 shadow-md border border-slate-200 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
-          <div>
-            <h3 class="text-xl sm:text-2xl font-black text-slate-900 flex items-center gap-2">
-              <span>🏆 Net Sıralama Listesi</span>
-              <span id="recordsBadgeCount" class="text-sm font-extrabold px-3 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
-                0 Öğrenci
-              </span>
-            </h3>
-            <p class="text-xs sm:text-sm text-slate-500">
-              Otomatik veya manuel kaydedilen tüm öğrenciler <strong>NET</strong> sayısına göre sıralanır. Satır üzerindeki <strong>Düzenle</strong> butonuyla öğrenci adını güncelleyebilirsiniz.
+              Hazır. Seçili sınav şablonuna göre 4 köşe siyah kareli optik form otomatik hizalanacaktır.
             </p>
           </div>
 
@@ -792,16 +786,16 @@
           <div class="text-4xl">📋</div>
           <div class="font-bold text-slate-700 text-base">Henüz kaydedilmiş öğrenci sonucu yok</div>
           <p class="text-xs sm:text-sm max-w-md mx-auto">
-            Telefon kamerasıyla optik formu okutun veya fotoğraf yükleyin; sonuçlar otomatik olarak hesaplanıp burada sıralanacaktır.
+            Optik formu okutun veya balonları işaretleyip kaydedin; öğrenciler net puanlarına göre burada otomatik sıralanacaktır.
           </p>
         </div>
 
         <div id="rankingTableContainer" class="hidden overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[740px]">
+          <table class="w-full text-left border-collapse min-w-[700px]">
             <thead>
               <tr class="bg-slate-900 text-white text-xs uppercase tracking-wider">
                 <th class="py-3 px-3 rounded-tl-xl text-center">Sıra</th>
-                <th class="py-3 px-3">Öğrenci &amp; Sınav Bilgisi</th>
+                <th class="py-3 px-3">Öğrenci Bilgisi</th>
                 <th class="py-3 px-2 text-center">Doğru</th>
                 <th class="py-3 px-2 text-center">Yanlış</th>
                 <th class="py-3 px-2 text-center">Boş</th>
@@ -970,19 +964,19 @@
       'C', // 5. Pembe olma olasılığı tek sayıdan azdır
       'A', // 6. En fazla toplam 20 (7+5+8)
       'D', // 7. 12 top, 1/3 mavi -> 8 yeşil
-      'A', // 8. Baba Lokantası farklı hesap sayısı
-      'A', // 9. 1,3,5 ile iki basamaklı asal olasılığı (11,13,31,53 -> 4/9 veya 1/3)
-      'C', // 10. 5 beyaz, 11 siyah, 4 kırmızı -> toplam 20 -> 5/20 = 1/4
-      'B', // 11. 6 erkek, 8 kız (6/14 = 3/7 = %42.8)
+      'B', // 8. Baba Lokantası farklı hesap sayısı
+      'B', // 9. 1,3,5 ile iki basamaklı asal olasılığı
+      'A', // 10. 5 beyaz, 11 siyah, 4 kırmızı -> toplam 20 -> 5/20 = 1/4
+      'C', // 11. 6 erkek, 8 kız
       'A', // 12. Rakam yazılı üçgen
-      'D', // 13. 5, 11, 8 -> hepsi 5'e eşitlenir -> 6+3 = 9 (veya 10)
+      'B', // 13. Çikolata eşit olasılık
       'B', // 14. 30 kişi, 3/5 kız (18) -> 12 erkek
-      'A', // 15. K kümesi rasyonellerden doğal sayı olasılığı
-      'D', // 16. Üslü ifadeler negatif olma olasılığı (3/9 = 1/3)
-      'A', // 17. 30'dan küçük bir asal çarpanlı sayılar
+      'C', // 15. K kümesi rasyonellerden doğal sayı olasılığı
+      'B', // 16. Üslü ifadeler negatif olma olasılığı
+      'D', // 17. 30'dan küçük bir asal çarpanlı sayılar
       'D', // 18. Doğru olmama olasılığı %75
-      'D', // 19. 803_ son hane 5'ten küçük (0,3 kullanıldı -> 1,2,4 -> 3/7)
-      'A'  // 20. Karşılıklı yüzler toplamı 2 (en küçük asal) -> üst yüz pozitif olasılığı
+      'C', // 19. 803_ son hane 5'ten küçük
+      'B'  // 20. Karşılıklı yüzler toplamı 2 -> üst yüz pozitif olasılığı
     ];
 
     const EXAM_PRESETS = {
@@ -1067,7 +1061,10 @@
       savedSession: { ...initialSession },
       studentAnswers: Array(initialSession.questionCount).fill(null),
       studentBubbleConfidences: Array(initialSession.questionCount).fill(null),
+      baseFormCanvas: null,
+      detectedBubbleGeometry: null,
       currentScanDataUrl: null,
+      lastRawScanDataUrl: null,
       records: loadInitialRecords(),
       stream: null,
       facingMode: 'environment',
@@ -1170,6 +1167,16 @@
       pdfIncludeImagesCheckbox: document.getElementById('pdfIncludeImagesCheckbox'),
       pdfGeneratingNotice: document.getElementById('pdfGeneratingNotice'),
       btnGenerateAndDownloadPdf: document.getElementById('btnGenerateAndDownloadPdf'),
+      // Rastgele Optik Form Testi & Yeniden Tarama
+      btnGenerateRandomTestForm: document.getElementById('btnGenerateRandomTestForm'),
+      btnReScanCurrentForm: document.getElementById('btnReScanCurrentForm'),
+      btnToggleCornerCalib: document.getElementById('btnToggleCornerCalib'),
+      cornerCalibPanel: document.getElementById('cornerCalibPanel'),
+      btnApplyCornerCalib: document.getElementById('btnApplyCornerCalib'),
+      calibTopPct: document.getElementById('calibTopPct'),
+      calibBottomPct: document.getElementById('calibBottomPct'),
+      calibLeftPct: document.getElementById('calibLeftPct'),
+      calibRightPct: document.getElementById('calibRightPct'),
       // Edit Student Modal
       editStudentModal: document.getElementById('editStudentModal'),
       btnCloseEditStudentModal: document.getElementById('btnCloseEditStudentModal'),
@@ -1297,10 +1304,16 @@
 
       appState.studentAnswers = Array(preset.questionCount).fill(null);
       appState.studentBubbleConfidences = Array(preset.questionCount).fill(null);
+      appState.baseFormCanvas = null;
+      appState.detectedBubbleGeometry = null;
       appState.currentScanDataUrl = null;
+      appState.lastRawScanDataUrl = null;
       el.omrScanCanvas.classList.add('hidden');
       el.emptyScanPlaceholder.classList.remove('hidden');
       el.btnZoomCurrentScan.classList.add('hidden');
+      el.btnReScanCurrentForm.classList.add('hidden');
+      el.btnToggleCornerCalib.classList.add('hidden');
+      el.cornerCalibPanel.classList.add('hidden');
       el.scanQualityPill.classList.add('hidden');
 
       refreshHeaderAndSessionLabels();
@@ -1660,6 +1673,10 @@
             }
             renderStudentOmrMatrix();
             updateLiveAnalysisCards();
+            // Form görüntüsü yüklüyse balonun içini form üzerinde de anında güncelle (Yeşil / Kırmızı / Beyaz)
+            if (appState.baseFormCanvas && appState.detectedBubbleGeometry) {
+              renderAnnotatedFormOverlay();
+            }
           });
 
           bubblesBox.appendChild(btn);
@@ -1686,12 +1703,178 @@
     // =========================================================================
 
     /**
+     * Otsu adaptif eşikleme algoritması ile gri tonlamalı görüntü için en uygun
+     * ikili (siyah/beyaz) eşik değerini hesaplar.
+     */
+    function computeOtsuThreshold(gray) {
+      const hist = new Uint32Array(256);
+      const total = gray.length;
+      if (total === 0) return 128;
+
+      for (let i = 0; i < total; i++) {
+        hist[gray[i]]++;
+      }
+
+      let sum = 0;
+      for (let t = 0; t < 256; t++) {
+        sum += t * hist[t];
+      }
+
+      let sumB = 0;
+      let wB = 0;
+      let maxVar = -1;
+      let threshold = 128;
+
+      for (let t = 0; t < 256; t++) {
+        wB += hist[t];
+        if (wB === 0) continue;
+        const wF = total - wB;
+        if (wF === 0) break;
+
+        sumB += t * hist[t];
+        const mB = sumB / wB;
+        const mF = (sum - sumB) / wF;
+        const betweenVar = wB * wF * (mB - mF) * (mB - mF);
+
+        if (betweenVar > maxVar) {
+          maxVar = betweenVar;
+          threshold = t;
+        }
+      }
+
+      return Math.max(55, Math.min(205, threshold));
+    }
+
+    /**
+     * 8x8 doğrusal denklem sistemi çözücü (Gauss eliminasyonu) - Homografi matrisi için.
+     */
+    function solveLinearSystem8x8(A, b) {
+      const n = 8;
+      const M = A.map((row, i) => [...row, b[i]]);
+
+      for (let col = 0; col < n; col++) {
+        let maxRow = col;
+        for (let r = col + 1; r < n; r++) {
+          if (Math.abs(M[r][col]) > Math.abs(M[maxRow][col])) {
+            maxRow = r;
+          }
+        }
+        [M[col], M[maxRow]] = [M[maxRow], M[col]];
+
+        const pivot = M[col][col];
+        if (Math.abs(pivot) < 1e-10) continue;
+
+        for (let j = col; j <= n; j++) {
+          M[col][j] /= pivot;
+        }
+
+        for (let r = 0; r < n; r++) {
+          if (r === col) continue;
+          const factor = M[r][col];
+          for (let j = col; j <= n; j++) {
+            M[r][j] -= factor * M[col][j];
+          }
+        }
+      }
+
+      return M.map(row => row[n]);
+    }
+
+    /**
+     * Tespit edilen 4 köşe siyah kareyi [TL, TR, BL, BR] hedef dikdörtgene (dstW x dstH)
+     * perspektif düzeltmesi (homografi) ve bilineer enterpolasyon ile dönüştürür.
+     */
+    function warpQuadToRect(srcCanvas, corners, dstW, dstH) {
+      const [tl, tr, bl, br] = corners;
+      if (!tl || !tr || !bl || !br) return srcCanvas;
+
+      // Hedef dikdörtgen üzerinde 4 siyah karenin merkez konumları
+      const padX = dstW * 0.0375;
+      const padY = dstH * 0.075;
+      const dstPts = [
+        { x: padX, y: padY },
+        { x: dstW - padX, y: padY },
+        { x: padX, y: dstH - padY },
+        { x: dstW - padX, y: dstH - padY }
+      ];
+      const srcPts = [tl, tr, bl, br];
+
+      // Ters homografi (hedef -> kaynak) katsayılarını çöz
+      const A = [];
+      const b = [];
+      for (let i = 0; i < 4; i++) {
+        const u = dstPts[i].x;
+        const v = dstPts[i].y;
+        const x = srcPts[i].x;
+        const y = srcPts[i].y;
+        A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]);
+        b.push(x);
+        A.push([0, 0, 0, u, v, 1, -u * y, -v * y]);
+        b.push(y);
+      }
+
+      const h = solveLinearSystem8x8(A, b);
+      const [h0, h1, h2, h3, h4, h5, h6, h7] = h;
+
+      const srcW = srcCanvas.width;
+      const srcH = srcCanvas.height;
+      const srcCtx = srcCanvas.getContext('2d', { willReadFrequently: true });
+      const srcData = srcCtx.getImageData(0, 0, srcW, srcH).data;
+
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = dstW;
+      outCanvas.height = dstH;
+      const outCtx = outCanvas.getContext('2d');
+      const outImg = outCtx.createImageData(dstW, dstH);
+      const outData = outImg.data;
+
+      for (let v = 0; v < dstH; v++) {
+        for (let u = 0; u < dstW; u++) {
+          const denom = h6 * u + h7 * v + 1;
+          const sx = (h0 * u + h1 * v + h2) / denom;
+          const sy = (h3 * u + h4 * v + h5) / denom;
+
+          const x0 = Math.floor(sx);
+          const y0 = Math.floor(sy);
+          const x1 = x0 + 1;
+          const y1 = y0 + 1;
+          const outIdx = (v * dstW + u) * 4;
+
+          if (x0 >= 0 && x1 < srcW && y0 >= 0 && y1 < srcH) {
+            const dx = sx - x0;
+            const dy = sy - y0;
+            const w00 = (1 - dx) * (1 - dy);
+            const w10 = dx * (1 - dy);
+            const w01 = (1 - dx) * dy;
+            const w11 = dx * dy;
+
+            const i00 = (y0 * srcW + x0) * 4;
+            const i10 = (y0 * srcW + x1) * 4;
+            const i01 = (y1 * srcW + x0) * 4;
+            const i11 = (y1 * srcW + x1) * 4;
+
+            outData[outIdx] = srcData[i00] * w00 + srcData[i10] * w10 + srcData[i01] * w01 + srcData[i11] * w11;
+            outData[outIdx + 1] = srcData[i00 + 1] * w00 + srcData[i10 + 1] * w10 + srcData[i01 + 1] * w01 + srcData[i11 + 1] * w11;
+            outData[outIdx + 2] = srcData[i00 + 2] * w00 + srcData[i10 + 2] * w10 + srcData[i01 + 2] * w01 + srcData[i11 + 2] * w11;
+            outData[outIdx + 3] = 255;
+          } else {
+            outData[outIdx] = 255;
+            outData[outIdx + 1] = 255;
+            outData[outIdx + 2] = 255;
+            outData[outIdx + 3] = 255;
+          }
+        }
+      }
+
+      outCtx.putImageData(outImg, 0, 0);
+      return outCanvas;
+    }
+
+    /**
      * Görüntünün 4 köşe bölgesindeki siyah kare fiducial işaretçilerini tespit eder.
-     * Aydın Kurs Merkezi Mobil Optik Cevap Formu düzeni:
-     * Sol üst, Sağ üst, Sol alt, Sağ alt köşelerde belirgin siyah kareler bulunur.
+     * Bağlantılı koyu blok ağırlık merkezini (centroid) bularak köşe koordinatını piksel altı hassasiyetle döndürür.
      */
     function detectFiducialCorners(gray, w, h, threshold) {
-      // Köşe arama bölgeleri (görüntünün %28'lik köşe dilimleri)
       const regions = [
         { name: 'TL', x0: 0, y0: 0, x1: Math.floor(w * 0.30), y1: Math.floor(h * 0.32), scoreSignX: -1, scoreSignY: -1 },
         { name: 'TR', x0: Math.floor(w * 0.70), y0: 0, x1: w, y1: Math.floor(h * 0.32), scoreSignX: 1, scoreSignY: -1 },
@@ -1709,7 +1892,6 @@
         const step = Math.max(2, Math.floor(blockSize / 3));
         for (let y = reg.y0 + blockSize; y < reg.y1 - blockSize; y += step) {
           for (let x = reg.x0 + blockSize; x < reg.x1 - blockSize; x += step) {
-            // İç kare koyuluk oranı
             let innerDark = 0;
             let innerCount = 0;
             const halfB = Math.floor(blockSize / 2);
@@ -1722,7 +1904,6 @@
             const innerRatio = innerDark / Math.max(1, innerCount);
             if (innerRatio < 0.72) continue;
 
-            // Dış çevre beyazlık kontrolü (siyah karenin etrafı kağıt beyazı olmalı)
             let outerLight = 0;
             let outerCount = 0;
             const ringR = Math.round(blockSize * 1.15);
@@ -1738,7 +1919,6 @@
             const outerRatio = outerLight / Math.max(1, outerCount);
             if (outerRatio < 0.55) continue;
 
-            // Köşeye yakınlık ve kontrast birleşik skoru
             const cornerBias = (reg.scoreSignX * (x / w) + reg.scoreSignY * (y / h)) * 0.35;
             const totalScore = innerRatio * 1.4 + outerRatio * 1.1 + cornerBias;
 
@@ -1746,6 +1926,31 @@
               bestScore = totalScore;
               bestPt = { x, y, confidence: Math.min(1, (innerRatio + outerRatio) / 2) };
             }
+          }
+        }
+
+        // Tespit edilen siyah karenin koyu piksellerinin tam ağırlık merkezine (centroid) kilitle
+        if (bestPt) {
+          const searchR = Math.round(blockSize * 0.9);
+          let sumX = 0;
+          let sumY = 0;
+          let count = 0;
+          for (let dy = -searchR; dy <= searchR; dy++) {
+            const py = bestPt.y + dy;
+            if (py < 0 || py >= h) continue;
+            for (let dx = -searchR; dx <= searchR; dx++) {
+              const px = bestPt.x + dx;
+              if (px < 0 || px >= w) continue;
+              if (gray[py * w + px] < threshold) {
+                sumX += px;
+                sumY += py;
+                count++;
+              }
+            }
+          }
+          if (count > 8) {
+            bestPt.x = sumX / count;
+            bestPt.y = sumY / count;
           }
         }
 
@@ -1761,101 +1966,8 @@
     }
 
     /**
-     * 4 köşe noktasından (TL, TR, BL, BR) standart dikdörtgen düzleme
-     * Bilinear Perspektif Düzeltme (Homografi / Quad-to-Rect Warp) uygular.
-     */
-    function warpQuadToRect(srcCanvas, corners, dstW, dstH) {
-      const dstCanvas = document.createElement('canvas');
-      dstCanvas.width = dstW;
-      dstCanvas.height = dstH;
-      const dstCtx = dstCanvas.getContext('2d');
-
-      const srcW = srcCanvas.width;
-      const srcH = srcCanvas.height;
-      const srcCtx = srcCanvas.getContext('2d');
-      const srcData = srcCtx.getImageData(0, 0, srcW, srcH).data;
-      const dstImg = dstCtx.createImageData(dstW, dstH);
-      const dstData = dstImg.data;
-
-      const [tl, tr, bl, br] = corners;
-
-      for (let y = 0; y < dstH; y++) {
-        const v = y / (dstH - 1);
-        // Sol ve sağ kenar boyunca doğrusal enterpolasyon
-        const lx = tl.x + (bl.x - tl.x) * v;
-        const ly = tl.y + (bl.y - tl.y) * v;
-        const rx = tr.x + (br.x - tr.x) * v;
-        const ry = tr.y + (br.y - tr.y) * v;
-
-        for (let x = 0; x < dstW; x++) {
-          const u = x / (dstW - 1);
-          const sx = lx + (rx - lx) * u;
-          const sy = ly + (ry - ly) * u;
-
-          const x0 = Math.max(0, Math.min(srcW - 2, Math.floor(sx)));
-          const y0 = Math.max(0, Math.min(srcH - 2, Math.floor(sy)));
-          const fx = sx - x0;
-          const fy = sy - y0;
-
-          const idx00 = (y0 * srcW + x0) * 4;
-          const idx10 = (y0 * srcW + (x0 + 1)) * 4;
-          const idx01 = ((y0 + 1) * srcW + x0) * 4;
-          const idx11 = ((y0 + 1) * srcW + (x0 + 1)) * 4;
-
-          const dstIdx = (y * dstW + x) * 4;
-          for (let c = 0; c < 3; c++) {
-            const topVal = srcData[idx00 + c] * (1 - fx) + srcData[idx10 + c] * fx;
-            const botVal = srcData[idx01 + c] * (1 - fx) + srcData[idx11 + c] * fx;
-            dstData[dstIdx + c] = Math.round(topVal * (1 - fy) + botVal * fy);
-          }
-          dstData[dstIdx + 3] = 255;
-        }
-      }
-
-      dstCtx.putImageData(dstImg, 0, 0);
-      return dstCanvas;
-    }
-
-    /**
-     * Otsu otomatik eşik değeri hesaplar (gölge ve ışık farklarına dayanıklı).
-     */
-    function computeOtsuThreshold(gray) {
-      const hist = new Int32Array(256);
-      for (let i = 0; i < gray.length; i++) {
-        hist[gray[i]]++;
-      }
-      const total = gray.length;
-      let sum = 0;
-      for (let t = 0; t < 256; t++) sum += t * hist[t];
-
-      let sumB = 0;
-      let wB = 0;
-      let maxVar = 0;
-      let threshold = 128;
-
-      for (let t = 0; t < 256; t++) {
-        wB += hist[t];
-        if (wB === 0) continue;
-        const wF = total - wB;
-        if (wF === 0) break;
-        sumB += t * hist[t];
-        const mB = sumB / wB;
-        const mF = (sum - sumB) / wF;
-        const varBetween = wB * wF * (mB - mF) * (mB - mF);
-        if (varBetween > maxVar) {
-          maxVar = varBetween;
-          threshold = t;
-        }
-      }
-      return Math.max(70, Math.min(195, threshold));
-    }
-
-    /**
-     * Düzeltilmiş optik form üzerinde ızgara hizalaması ve dairesel balon okuma yapar.
-     * Aydın Kurs Merkezi Mobil Optik Form geometrisi:
-     * - Üstte başlık + Adı Soyadı/Sınıf/No kutusu (~%23 yükseklik)
-     * - Altında 2 sütunlu tablo: Sol sütun (1..ceil(N/2)), Sağ sütun (ceil(N/2)+1..N)
-     * - Her sütunda: SORU numarası kolonu + A, B, C, D (veya E) balon kolonları.
+     * Düzeltilmiş optik form üzerinde her balonun gerçek çember merkezini (cx, cy)
+     * ve yarıçapını (r) lokal gradient/ring-snapping ile yakalar, ardından iç doluluğu ölçer.
      */
     function analyzeAlignedOmrForm(workCanvas, session) {
       const w = workCanvas.width;
@@ -1874,31 +1986,30 @@
       const optCount = session.optionCount;
       const choices = getChoicesForOptionCount(optCount);
 
-      // 2 sütunlu Aydın Kurs Merkezi Optik Form koordinat haritası
+      // Aydın Kurs Merkezi Mobil Optik Cevap Formu tablo geometrisi
       const useTwoCols = totalQ >= 4;
       const rowsPerCol = useTwoCols ? Math.ceil(totalQ / 2) : totalQ;
 
-      // Tablo dikey başlangıç ve bitiş oranları (fiducial kareler arası normalize koordinat)
-      const gridTopY = h * 0.255;
-      const gridBottomY = h * 0.915;
-      const maxSlotRows = Math.max(rowsPerCol, totalQ <= 13 ? 7 : 10);
+      // Dört köşe siyah kare merkezleri arasına oturtulan normalize tablo sınırları
+      const gridTopY = h * 0.254;
+      const gridBottomY = h * 0.918;
+      const maxSlotRows = Math.max(rowsPerCol, totalQ <= 10 ? 5 : (totalQ <= 13 ? 7 : 10));
       const effectiveBottomY = rowsPerCol < maxSlotRows
         ? gridTopY + ((gridBottomY - gridTopY) * (rowsPerCol / maxSlotRows))
         : gridBottomY;
       const rowHeight = (effectiveBottomY - gridTopY) / rowsPerCol;
 
-      // Sütun içindeki A, B, C, D (veya E) merkez X oranları
       let colXCenters = [];
       if (useTwoCols) {
         if (optCount === 4) {
           colXCenters = [
-            [w * 0.165, w * 0.255, w * 0.345, w * 0.435], // Sol sütun A, B, C, D
-            [w * 0.645, w * 0.735, w * 0.825, w * 0.915]  // Sağ sütun A, B, C, D
+            [w * 0.144, w * 0.242, w * 0.340, w * 0.438], // Sol sütun A, B, C, D
+            [w * 0.630, w * 0.728, w * 0.826, w * 0.924]  // Sağ sütun A, B, C, D
           ];
         } else {
           colXCenters = [
-            [w * 0.145, w * 0.218, w * 0.291, w * 0.364, w * 0.437],
-            [w * 0.625, w * 0.698, w * 0.771, w * 0.844, w * 0.917]
+            [w * 0.130, w * 0.208, w * 0.286, w * 0.364, w * 0.442],
+            [w * 0.616, w * 0.694, w * 0.772, w * 0.850, w * 0.928]
           ];
         }
       } else {
@@ -1907,93 +2018,112 @@
         ];
       }
 
-      const bubbleRadius = Math.max(5, Math.round(Math.min(rowHeight * 0.31, w * 0.016)));
+      const bubbleRadius = Math.max(8, Math.round(Math.min(rowHeight * 0.32, w * 0.0175)));
 
-      // Yerel mikro-kayma toleransı (±3 piksel içinde en yoğun balon merkezini bulur)
-      function measureBubbleFill(baseCx, baseCy) {
-        let bestFill = 0;
-        let bestCx = baseCx;
-        let bestCy = baseCy;
+      /**
+       * Balonun basılı çember çizgisine veya koyu karalamasına göre merkezini (±6px içinde) kilitler
+       * ve iç doluluk oranını hesaplar.
+       */
+      function snapAndMeasureBubble(baseCx, baseCy) {
+        let bestSnapScore = -Infinity;
+        let snappedCx = baseCx;
+        let snappedCy = baseCy;
 
-        const offsets = [0, -2, 2];
-        for (const oy of offsets) {
-          for (const ox of offsets) {
+        // 1. Adım: Çember çevresi (ring) koyuluğu + merkez simetrisi ile tam yuvarlak merkezini yakala
+        const searchStep = 2;
+        const maxShift = 6;
+        for (let oy = -maxShift; oy <= maxShift; oy += searchStep) {
+          for (let ox = -maxShift; ox <= maxShift; ox += searchStep) {
             const cx = baseCx + ox;
             const cy = baseCy + oy;
 
-            // Arka plan kağıt parlaklığı (balonun hemen dışındaki halka)
-            let bgSum = 0;
-            let bgCount = 0;
-            const outerR = bubbleRadius + 4;
-            for (let a = 0; a < 12; a++) {
-              const ang = (a / 12) * Math.PI * 2;
-              const px = Math.round(cx + Math.cos(ang) * outerR);
-              const py = Math.round(cy + Math.sin(ang) * outerR);
-              if (px >= 0 && px < w && py >= 0 && py < h) {
-                bgSum += gray[py * w + px];
-                bgCount++;
+            let ringDarkness = 0;
+            const samples = 16;
+            for (let a = 0; a < samples; a++) {
+              const ang = (a / samples) * Math.PI * 2;
+              const rx = Math.round(cx + Math.cos(ang) * bubbleRadius);
+              const ry = Math.round(cy + Math.sin(ang) * bubbleRadius);
+              if (rx >= 0 && rx < w && ry >= 0 && ry < h) {
+                ringDarkness += (255 - gray[ry * w + rx]);
               }
             }
-            const localBg = bgCount > 0 ? bgSum / bgCount : 220;
-            const adaptiveCutoff = Math.min(otsuT, localBg * 0.72);
-
-            // Balon çekirdek doluluk oranı (merkezden %78 yarıçapa kadar - dış çember çizgisini hariç tutar!)
-            const coreR = Math.max(3, Math.round(bubbleRadius * 0.76));
-            const coreR2 = coreR * coreR;
-            let darkPixels = 0;
-            let totalPixels = 0;
-            let darknessIntegral = 0;
-
-            for (let dy = -coreR; dy <= coreR; dy++) {
-              const py = Math.round(cy + dy);
-              if (py < 0 || py >= h) continue;
-              for (let dx = -coreR; dx <= coreR; dx++) {
-                if (dx * dx + dy * dy > coreR2) continue;
-                const px = Math.round(cx + dx);
-                if (px < 0 || px >= w) continue;
-
-                const val = gray[py * w + px];
-                totalPixels++;
-                if (val < adaptiveCutoff) darkPixels++;
-                const contrastDrop = Math.max(0, (localBg - val) / Math.max(40, localBg));
-                darknessIntegral += contrastDrop;
-              }
-            }
-
-            if (totalPixels > 0) {
-              const binaryRatio = darkPixels / totalPixels;
-              const contrastRatio = darknessIntegral / totalPixels;
-              // Boş balonun içindeki harf (A,B,C,D) yaklaşık %14-%22 alan kaplar; karalanmış balon %48-%98 kaplar.
-              const combinedFill = binaryRatio * 0.65 + contrastRatio * 0.35;
-              if (combinedFill > bestFill) {
-                bestFill = combinedFill;
-                bestCx = cx;
-                bestCy = cy;
-              }
+            // Merkeze yakınlığı hafifçe tercih et
+            const distPenalty = (ox * ox + oy * oy) * 1.5;
+            const snapScore = (ringDarkness / samples) - distPenalty;
+            if (snapScore > bestSnapScore) {
+              bestSnapScore = snapScore;
+              snappedCx = cx;
+              snappedCy = cy;
             }
           }
         }
 
-        return { fill: bestFill, cx: bestCx, cy: bestCy };
+        // 2. Adım: Kilitlenen (snappedCx, snappedCy) merkezinde balon içi doluluk oranını ölç
+        let bgSum = 0;
+        let bgCount = 0;
+        const outerR = bubbleRadius + 5;
+        for (let a = 0; a < 14; a++) {
+          const ang = (a / 14) * Math.PI * 2;
+          const px = Math.round(snappedCx + Math.cos(ang) * outerR);
+          const py = Math.round(snappedCy + Math.sin(ang) * outerR);
+          if (px >= 0 && px < w && py >= 0 && py < h) {
+            bgSum += gray[py * w + px];
+            bgCount++;
+          }
+        }
+        const localBg = bgCount > 0 ? bgSum / bgCount : 225;
+        const adaptiveCutoff = Math.min(otsuT, localBg * 0.72);
+
+        const coreR = Math.max(4, Math.round(bubbleRadius * 0.78));
+        const coreR2 = coreR * coreR;
+        let darkPixels = 0;
+        let totalPixels = 0;
+        let darknessIntegral = 0;
+
+        for (let dy = -coreR; dy <= coreR; dy++) {
+          const py = Math.round(snappedCy + dy);
+          if (py < 0 || py >= h) continue;
+          for (let dx = -coreR; dx <= coreR; dx++) {
+            if (dx * dx + dy * dy > coreR2) continue;
+            const px = Math.round(snappedCx + dx);
+            if (px < 0 || px >= w) continue;
+
+            const val = gray[py * w + px];
+            totalPixels++;
+            if (val < adaptiveCutoff) darkPixels++;
+            const contrastDrop = Math.max(0, (localBg - val) / Math.max(40, localBg));
+            darknessIntegral += contrastDrop;
+          }
+        }
+
+        const binaryRatio = totalPixels > 0 ? darkPixels / totalPixels : 0;
+        const contrastRatio = totalPixels > 0 ? darknessIntegral / totalPixels : 0;
+        const combinedFill = binaryRatio * 0.65 + contrastRatio * 0.35;
+
+        return {
+          fill: combinedFill,
+          cx: snappedCx,
+          cy: snappedCy,
+          r: bubbleRadius
+        };
       }
 
       const detectedAnswers = Array(totalQ).fill(null);
       const confidences = Array(totalQ).fill(null);
-      const bubbleCoords = [];
+      const bubbleGeometry = [];
 
       for (let q = 0; q < totalQ; q++) {
         const colIdx = useTwoCols ? (q < rowsPerCol ? 0 : 1) : 0;
         const rowIdx = useTwoCols ? (q % rowsPerCol) : q;
-        const cy = gridTopY + (rowIdx + 0.52) * rowHeight;
+        const cy = gridTopY + (rowIdx + 0.50) * rowHeight;
         const xs = colXCenters[colIdx];
 
         const rowMeasurements = choices.map((ch, cIdx) => {
-          const m = measureBubbleFill(xs[cIdx], cy);
+          const m = snapAndMeasureBubble(xs[cIdx], cy);
           return { choice: ch, ...m };
         });
 
-        // Görsel işaretleme için koordinatları sakla
-        bubbleCoords.push(rowMeasurements);
+        bubbleGeometry.push(rowMeasurements);
 
         const confMap = {};
         rowMeasurements.forEach(item => {
@@ -2004,72 +2134,121 @@
         const top1 = sorted[0];
         const top2 = sorted[1] || { fill: 0 };
 
-        // Eşik analizi:
-        // Boş harfli balon ~0.18-0.26, kurşun kalemle dolu balon >= 0.42
         const FILL_THRESHOLD = 0.41;
         const MARGIN_THRESHOLD = 0.08;
 
         if (top1.fill >= FILL_THRESHOLD) {
           if (top2.fill >= FILL_THRESHOLD && (top1.fill - top2.fill) < MARGIN_THRESHOLD) {
-            // İki şık birden koyu karalanmış -> Çift İşaret (Geçersiz/Yanlış)
             detectedAnswers[q] = 'MULTI';
             confMap.multiChoices = [top1.choice, top2.choice];
           } else {
             detectedAnswers[q] = top1.choice;
           }
         } else {
-          detectedAnswers[q] = null; // BOŞ
+          detectedAnswers[q] = null;
         }
 
         confidences[q] = confMap;
       }
 
-      // Taranan canvas üzerine yüksek hassasiyetli doğrulama halkaları çiz
-      for (let q = 0; q < totalQ; q++) {
-        const chosen = detectedAnswers[q];
-        const correctKey = session.answerKey[q];
-        const rowBubbles = bubbleCoords[q];
+      return { detectedAnswers, confidences, bubbleGeometry };
+    }
+
+    /**
+     * Optik form üzerindeki her yuvarlağın tam içine sonuç renklerini çizer:
+     * - Doğru işaretlenen yuvarlak: İÇİ YEŞİL (#16a34a) + beyaz harf
+     * - Yanlış işaretlenen yuvarlak: İÇİ KIRMIZI (#dc2626) + beyaz harf
+     * - Boş / seçilmemiş yuvarlaklar: İÇİ BEYAZ (#ffffff) + koyu harf
+     */
+    function renderAnnotatedFormOverlay() {
+      const baseCanvas = appState.baseFormCanvas;
+      const bubbleGeometry = appState.detectedBubbleGeometry;
+      if (!baseCanvas || !bubbleGeometry) return;
+
+      const s = appState.savedSession;
+      const outCanvas = el.omrScanCanvas;
+      outCanvas.width = baseCanvas.width;
+      outCanvas.height = baseCanvas.height;
+
+      const ctx = outCanvas.getContext('2d');
+      ctx.clearRect(0, 0, outCanvas.width, outCanvas.height);
+      ctx.drawImage(baseCanvas, 0, 0);
+
+      for (let q = 0; q < bubbleGeometry.length; q++) {
+        const chosen = appState.studentAnswers[q];
+        const correctKey = s.answerKey[q];
+        const confInfo = appState.studentBubbleConfidences[q];
+        const rowBubbles = bubbleGeometry[q];
 
         rowBubbles.forEach(b => {
-          const isKey = b.choice === correctKey;
-          const isChosen = chosen === b.choice || (chosen === 'MULTI' && confidences[q].multiChoices?.includes(b.choice));
+          const isChosen =
+            chosen === b.choice ||
+            (chosen === 'MULTI' && confInfo && Array.isArray(confInfo.multiChoices) && confInfo.multiChoices.includes(b.choice));
+          const isCorrectChoice = b.choice === correctKey;
 
-          if (isChosen) {
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(b.cx, b.cy, bubbleRadius + 3, 0, Math.PI * 2);
-            ctx.lineWidth = 3.2;
-            ctx.strokeStyle = (chosen === correctKey) ? '#16a34a' : '#dc2626';
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(b.cx, b.cy, b.r, 0, Math.PI * 2);
+
+          if (isChosen && isCorrectChoice) {
+            // DOĞRU İŞARETLENEN: İÇİ YEŞİL
+            ctx.fillStyle = 'rgba(22, 163, 74, 0.92)';
+            ctx.fill();
+            ctx.lineWidth = 2.4;
+            ctx.strokeStyle = '#14532d';
             ctx.stroke();
-            ctx.restore();
-          } else if (isKey && chosen !== correctKey) {
-            // Yanlış veya boş bırakılan soruda doğru şıkkı mavi/yeşil kesikli halkayla göster
-            ctx.save();
-            ctx.setLineDash([4, 3]);
-            ctx.beginPath();
-            ctx.arc(b.cx, b.cy, bubbleRadius + 2.5, 0, Math.PI * 2);
-            ctx.lineWidth = 2.2;
-            ctx.strokeStyle = '#2563eb';
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `900 ${Math.max(10, Math.round(b.r * 1.05))}px Inter, Arial, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(b.choice, b.cx, b.cy + 0.5);
+          } else if (isChosen && !isCorrectChoice) {
+            // YANLIŞ İŞARETLENEN: İÇİ KIRMIZI
+            ctx.fillStyle = 'rgba(220, 38, 38, 0.92)';
+            ctx.fill();
+            ctx.lineWidth = 2.4;
+            ctx.strokeStyle = '#7f1d1d';
             ctx.stroke();
-            ctx.restore();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `900 ${Math.max(10, Math.round(b.r * 1.05))}px Inter, Arial, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(b.choice, b.cx, b.cy + 0.5);
+          } else {
+            // BOŞ / SEÇİLMEMİŞ YUVARLAK: İÇİ BEYAZ
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+            ctx.fill();
+            ctx.lineWidth = 1.8;
+            ctx.strokeStyle = '#475569';
+            ctx.stroke();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = `800 ${Math.max(9, Math.round(b.r * 0.98))}px Inter, Arial, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(b.choice, b.cx, b.cy + 0.5);
           }
+
+          ctx.restore();
         });
       }
 
-      return { detectedAnswers, confidences };
+      appState.currentScanDataUrl = outCanvas.toDataURL('image/jpeg', 0.88);
     }
 
     /**
      * Ham görüntüden (kamera veya fotoğraf) tam optik tarama akışını çalıştırır.
      */
-    function processScannedImage(imgEl, labelText = 'Optik Form', autoSaveIfEnabled = false) {
+    function processScannedImage(imgEl, labelText = 'Optik Form', autoSaveIfEnabled = false, manualCalibFrac = null) {
       const s = appState.savedSession;
 
       // 1. Ön ölçekleme
       const rawCanvas = document.createElement('canvas');
-      const maxDim = 1100;
-      let w = imgEl.naturalWidth || imgEl.width || 960;
-      let h = imgEl.naturalHeight || imgEl.height || 720;
+      const maxDim = 1120;
+      let w = imgEl.naturalWidth || imgEl.width || 1000;
+      let h = imgEl.naturalHeight || imgEl.height || 520;
       if (w > maxDim || h > maxDim) {
         const scale = Math.min(maxDim / w, maxDim / h);
         w = Math.round(w * scale);
@@ -2090,11 +2269,21 @@
       const otsuT = computeOtsuThreshold(gray);
       const fiducial = detectFiducialCorners(gray, w, h, otsuT);
 
-      // 3. Eğer 4 köşe siyah kare bulunduysa perspektif düzeltme uygula
+      // 3. Eğer manuel kalibrasyon verildiyse veya 4 köşe siyah kare bulunduysa perspektif düzeltme uygula
       let alignedCanvas = rawCanvas;
-      if (fiducial.allFound) {
-        alignedCanvas = warpQuadToRect(rawCanvas, fiducial.corners, 1000, 740);
-        el.scanQualityPill.textContent = '✓ 4 Köşe Kare Perspektif Kilitli';
+      if (manualCalibFrac) {
+        const mCorners = [
+          { x: w * manualCalibFrac.left, y: h * manualCalibFrac.top },
+          { x: w * manualCalibFrac.right, y: h * manualCalibFrac.top },
+          { x: w * manualCalibFrac.left, y: h * manualCalibFrac.bottom },
+          { x: w * manualCalibFrac.right, y: h * manualCalibFrac.bottom }
+        ];
+        alignedCanvas = warpQuadToRect(rawCanvas, mCorners, 1060, 520);
+        el.scanQualityPill.textContent = '✓ Manuel Köşe Kalibrasyonu Uygulandı';
+        el.scanQualityPill.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200';
+      } else if (fiducial.allFound) {
+        alignedCanvas = warpQuadToRect(rawCanvas, fiducial.corners, 1060, 520);
+        el.scanQualityPill.textContent = '✓ 4 Köşe Siyah Kare Perspektif Kilitli';
         el.scanQualityPill.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
       } else {
         el.scanQualityPill.textContent = `Otomatik Izgara (${fiducial.foundCount}/4 Köşe)`;
@@ -2102,22 +2291,23 @@
       }
       el.scanQualityPill.classList.remove('hidden');
 
-      // 4. Balonları mikron hassasiyetinde oku ve işaretle
-      const { detectedAnswers, confidences } = analyzeAlignedOmrForm(alignedCanvas, s);
-
-      // 5. Sonuç canvas'ını ekrana çiz
-      const outCanvas = el.omrScanCanvas;
-      outCanvas.width = alignedCanvas.width;
-      outCanvas.height = alignedCanvas.height;
-      outCanvas.getContext('2d').drawImage(alignedCanvas, 0, 0);
+      // 4. Temiz hizalanmış formu sakla ve balon merkezlerini + doluluklarını analiz et
+      appState.baseFormCanvas = alignedCanvas;
+      const { detectedAnswers, confidences, bubbleGeometry } = analyzeAlignedOmrForm(alignedCanvas, s);
 
       appState.studentAnswers = detectedAnswers;
       appState.studentBubbleConfidences = confidences;
-      appState.currentScanDataUrl = outCanvas.toDataURL('image/jpeg', 0.80);
+      appState.detectedBubbleGeometry = bubbleGeometry;
+      appState.lastRawScanDataUrl = rawCanvas.toDataURL('image/jpeg', 0.92);
+
+      // 5. Optik form üzerindeki yuvarlakların içini Doğru=Yeşil, Yanlış=Kırmızı, Boş=Beyaz boya!
+      renderAnnotatedFormOverlay();
 
       el.emptyScanPlaceholder.classList.add('hidden');
-      outCanvas.classList.remove('hidden');
+      el.omrScanCanvas.classList.remove('hidden');
       el.btnZoomCurrentScan.classList.remove('hidden');
+      el.btnReScanCurrentForm.classList.remove('hidden');
+      el.btnToggleCornerCalib.classList.remove('hidden');
 
       renderStudentOmrMatrix();
       updateLiveAnalysisCards();
@@ -2125,9 +2315,8 @@
       const metrics = computeResultMetrics(detectedAnswers, s.answerKey, s.penaltyDivisor, s.questionCount);
       const filledCount = detectedAnswers.filter(Boolean).length;
 
-      el.scanFeedbackMsg.textContent = `${labelText}: ${filledCount}/${s.questionCount} soru algılandı → ${metrics.correct} Doğru, ${metrics.wrong} Yanlış, ${metrics.blank} Boş (${metrics.net.toFixed(2)} Net).`;
+      el.scanFeedbackMsg.textContent = `${labelText}: ${filledCount}/${s.questionCount} soru okundu → Doğrular Yeşil, Yanlışlar Kırmızı, Boşlar Beyaz olarak form üzerine işlendi (${metrics.net.toFixed(2)} Net).`;
 
-      // Otomatik kayıt aktifse sonucu anında Net Sıralama Listesine kaydet!
       if (autoSaveIfEnabled && el.autoSaveToggleCheckbox.checked) {
         saveCurrentStudentRecord(true);
       } else {
@@ -2358,7 +2547,7 @@
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
-          processScannedImage(img, file.name || 'Yüklenen Optik Form', true);
+          processScannedImage(img, file.name || 'Yüklenen Optik Form', false);
         };
         img.src = ev.target.result;
       };
@@ -2366,7 +2555,265 @@
       e.target.value = '';
     });
 
-    // Görsel Büyütme
+    // =========================================================================
+    // AYDIN KURS MERKEZİ — GERÇEKÇİ RASTGELE OPTİK FORM ÜRETİCİ VE TEST MOTORU
+    // 4 köşesinde koyu siyah kare işaretçiler bulunan form görseli üretir ve okur.
+    // =========================================================================
+    const SAMPLE_TEST_STUDENTS = [
+      { name: 'Elif Yılmaz', no: '204', cls: '8-A' },
+      { name: 'Kerem Arslan', no: '219', cls: '8-B' },
+      { name: 'Zeynep Koç', no: '231', cls: '8-A' },
+      { name: 'Mert Aydın', no: '247', cls: '8-C' },
+      { name: 'Defne Çelik', no: '262', cls: '8-B' }
+    ];
+
+    function generateRealisticOpticalFormImage(session, studentInfo, markedAnswers, tiltAngleRad = 0) {
+      const w = 1120;
+      const h = 560;
+      const formCanvas = document.createElement('canvas');
+      formCanvas.width = w;
+      formCanvas.height = h;
+      const ctx = formCanvas.getContext('2d');
+
+      // Kağıt arka planı
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      // Dış çerçeve ve iç bölüm çizgileri
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(24, 18, w - 48, h - 36);
+
+      // Başlık alanı (Aydın Kurs Merkezi — Mobil Optik Cevap Formu)
+      ctx.fillStyle = '#071026';
+      ctx.font = '900 22px Inter, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('AYDIN KURS MERKEZİ — MOBİL OPTİK CEVAP FORMU', w / 2, 54);
+
+      ctx.fillStyle = '#1e3a8a';
+      ctx.font = '700 15px Inter, Arial, sans-serif';
+      ctx.fillText(`Gece Kütüphanesi Deneme Sınavı (${session.examTitle}) • Hazırlayan: Dr. Cihan Hoca`, w / 2, 78);
+      ctx.textAlign = 'left';
+
+      // Öğrenci Adı Soyadı / Sınıf / No kutusu
+      // 2 sütunlu optik soru tablosu (analyzeAlignedOmrForm koordinatlarıyla %100 birebir hizalı)
+      const totalQ = session.questionCount;
+      const choices = getChoicesForOptionCount(session.optionCount);
+      const useTwoCols = totalQ >= 4;
+      const rowsPerCol = useTwoCols ? Math.ceil(totalQ / 2) : totalQ;
+      const maxVisualRows = Math.max(rowsPerCol, totalQ <= 10 ? 5 : (totalQ <= 13 ? 7 : 10));
+
+      const gridTopY = Math.round(h * 0.254);
+      const gridBottomY = Math.round(h * 0.918);
+      const rowH = (gridBottomY - gridTopY) / maxVisualRows;
+
+      // Tablo başlık satırı
+      const headerH = 26;
+      const colRanges = useTwoCols
+        ? [
+            { x: Math.round(w * 0.055), width: Math.round(w * 0.430) },
+            { x: Math.round(w * 0.541), width: Math.round(w * 0.430) }
+          ]
+        : [{ x: Math.round(w * 0.16), width: Math.round(w * 0.68) }];
+
+      const xCentersByCol = useTwoCols
+        ? (choices.length === 4
+            ? [
+                [w * 0.144, w * 0.242, w * 0.340, w * 0.438],
+                [w * 0.630, w * 0.728, w * 0.826, w * 0.924]
+              ]
+            : [
+                [w * 0.130, w * 0.208, w * 0.286, w * 0.364, w * 0.442],
+                [w * 0.616, w * 0.694, w * 0.772, w * 0.850, w * 0.928]
+              ])
+        : [choices.map((_, idx) => w * (0.28 + idx * (0.56 / Math.max(1, choices.length - 1))))];
+
+      colRanges.forEach((cr, cTabIdx) => {
+        ctx.fillStyle = '#07162b';
+        ctx.fillRect(cr.x, gridTopY - headerH, cr.width, headerH);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 13px Inter, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('SORU', cr.x + cr.width * 0.10, gridTopY - 8);
+
+        const xs = xCentersByCol[cTabIdx];
+        choices.forEach((ch, cIdx) => {
+          ctx.fillText(ch, xs[cIdx], gridTopY - 8);
+        });
+        ctx.textAlign = 'left';
+      });
+
+      const bubbleR = Math.max(9, Math.min(13, Math.round(rowH * 0.31)));
+
+      for (let q = 0; q < totalQ; q++) {
+        const colIdx = useTwoCols ? (q < rowsPerCol ? 0 : 1) : 0;
+        const rowIdx = useTwoCols ? (q % rowsPerCol) : q;
+        const cr = colRanges[colIdx];
+        const xs = xCentersByCol[colIdx];
+        const ry = gridTopY + rowIdx * rowH;
+        const cy = ry + rowH * 0.50;
+
+        // Satır şeridi ve kenarlık
+        ctx.fillStyle = rowIdx % 2 === 0 ? '#f8fafc' : '#ffffff';
+        ctx.fillRect(cr.x, ry, cr.width, rowH);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(cr.x, ry, cr.width, rowH);
+
+        // Soru numarası
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 14px Inter, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(q + 1), cr.x + cr.width * 0.10, cy + 5);
+
+        const chosenOpt = markedAnswers[q];
+
+        choices.forEach((ch, cIdx) => {
+          const cx = xs[cIdx];
+          const isFilled = chosenOpt === ch;
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, bubbleR, 0, Math.PI * 2);
+
+          if (isFilled) {
+            // Koyu kurşun kalemle karalanmış balon
+            ctx.fillStyle = '#0f172a';
+            ctx.fill();
+            ctx.strokeStyle = '#020617';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Hafif kurşun kalem dokusu
+            ctx.fillStyle = '#334155';
+            ctx.beginPath();
+            ctx.arc(cx - 2.5, cy - 2, bubbleR * 0.35, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#f8fafc';
+          } else {
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+            ctx.fillStyle = '#0f172a';
+          }
+
+          ctx.font = '700 11px Inter, Arial, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(ch, cx, cy + 0.5);
+          ctx.textBaseline = 'alphabetic';
+        });
+        ctx.textAlign = 'left';
+      }
+
+      // Alt bilgilendirme metni
+      ctx.fillStyle = '#475569';
+      ctx.font = '600 13px Inter, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Yuvarlakların içini koyu kurşun kalemle taşmadan doldurunuz. Dört köşedeki siyah kareler mobil tarama içindir.', w / 2, 512);
+      ctx.textAlign = 'left';
+
+      // DÖRT KÖŞEDE KOYU SİYAH KARE İŞARETÇİLER (Fiducial Markers)
+      const sqSize = 28;
+      const sqInset = 28;
+      const cornersToDraw = [
+        [sqInset, sqInset],                         // Sol üst
+        [w - sqInset - sqSize, sqInset],            // Sağ üst
+        [sqInset, h - sqInset - sqSize],            // Sol alt
+        [w - sqInset - sqSize, h - sqInset - sqSize] // Sağ alt
+      ];
+
+      ctx.fillStyle = '#050811';
+      cornersToDraw.forEach(([sx, sy]) => {
+        ctx.fillRect(sx, sy, sqSize, sqSize);
+      });
+
+      // İsteğe bağlı hafif eğim (perspektif testini kanıtlamak için)
+      if (Math.abs(tiltAngleRad) > 0.0001) {
+        const tilted = document.createElement('canvas');
+        tilted.width = w;
+        tilted.height = h;
+        const tCtx = tilted.getContext('2d');
+        tCtx.fillStyle = '#e2e8f0';
+        tCtx.fillRect(0, 0, w, h);
+        tCtx.save();
+        tCtx.translate(w / 2, h / 2);
+        tCtx.rotate(tiltAngleRad);
+        tCtx.drawImage(formCanvas, -w / 2, -h / 2);
+        tCtx.restore();
+        return tilted.toDataURL('image/jpeg', 0.92);
+      }
+
+      return formCanvas.toDataURL('image/jpeg', 0.92);
+    }
+
+    function runRandomOpticalFormTest() {
+      const s = appState.savedSession;
+      const choices = getChoicesForOptionCount(s.optionCount);
+      const student = SAMPLE_TEST_STUDENTS[appState.records.length % SAMPLE_TEST_STUDENTS.length];
+
+      // Gerçekçi rastgele cevaplar üret (doğru, yanlış ve boş karışık)
+      const randomMarked = Array.from({ length: s.questionCount }, (_, idx) => {
+        const r = Math.random();
+        if (r < 0.15) return null; // %15 boş
+        if (r < 0.72) return s.answerKey[idx]; // ~%57 doğru
+        const wrongPool = choices.filter(c => c !== s.answerKey[idx]);
+        return wrongPool[Math.floor(Math.random() * wrongPool.length)];
+      });
+
+      // Öğrenci bilgilerini alanlara yerleştir
+      el.studentNameInput.value = student.name;
+      el.studentNoInput.value = student.no;
+      el.studentClassInput.value = student.cls;
+
+      // Hafif gerçekçi eğim ile 4 köşe siyah kareli optik form görseli oluştur
+      const slightTilt = (Math.random() - 0.5) * 0.035;
+      const formDataUrl = generateRealisticOpticalFormImage(s, student, randomMarked, slightTilt);
+
+      const testImg = new Image();
+      testImg.onload = () => {
+        processScannedImage(testImg, `Rastgele Test Formu (${student.name})`, false);
+        notify(`4 köşe siyah kareli rastgele optik form üretildi ve okundu (${student.name}). İsterseniz "Sonucu Listeye Kaydet" ile kaydedin.`, 'success');
+      };
+      testImg.src = formDataUrl;
+    }
+
+    el.btnGenerateRandomTestForm.addEventListener('click', runRandomOpticalFormTest);
+
+    el.btnToggleCornerCalib.addEventListener('click', () => {
+      el.cornerCalibPanel.classList.toggle('hidden');
+    });
+
+    el.btnApplyCornerCalib.addEventListener('click', () => {
+      if (!appState.lastRawScanDataUrl && !appState.currentScanDataUrl) return;
+      const frac = {
+        top: Math.max(0, Math.min(0.45, Number(el.calibTopPct.value) / 100)),
+        bottom: Math.max(0.55, Math.min(1, Number(el.calibBottomPct.value) / 100)),
+        left: Math.max(0, Math.min(0.45, Number(el.calibLeftPct.value) / 100)),
+        right: Math.max(0.55, Math.min(1, Number(el.calibRightPct.value) / 100))
+      };
+      const img = new Image();
+      img.onload = () => {
+        processScannedImage(img, 'Kalibre Edilmiş Tarama', false, frac);
+      };
+      img.src = appState.lastRawScanDataUrl || appState.currentScanDataUrl;
+    });
+
+    el.btnReScanCurrentForm.addEventListener('click', () => {
+      if (!appState.lastRawScanDataUrl && !appState.currentScanDataUrl) {
+        notify('Yeniden taranacak form görüntüsü bulunamadı.', 'warning');
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        processScannedImage(img, 'Yeniden Optik Tarama', false);
+      };
+      img.src = appState.lastRawScanDataUrl || appState.currentScanDataUrl;
+    });
+
+    // Görsel Büyütme (Buton veya doğrudan form görüntüsüne tıklama)
     function openLightbox(src, title) {
       el.lightboxImgEl.src = src;
       el.lightboxCaption.textContent = title;
@@ -2375,7 +2822,12 @@
 
     el.btnZoomCurrentScan.addEventListener('click', () => {
       if (!appState.currentScanDataUrl) return;
-      openLightbox(appState.currentScanDataUrl, `${el.studentNameInput.value.trim() || 'Taranan Öğrenci'} — Perspektif Düzeltmeli Optik Form`);
+      openLightbox(appState.currentScanDataUrl, `${el.studentNameInput.value.trim() || 'Taranan Öğrenci'} — Optik Form (Yeşil: Doğru, Kırmızı: Yanlış, Beyaz: Boş)`);
+    });
+
+    el.omrScanCanvas.addEventListener('click', () => {
+      if (!appState.currentScanDataUrl) return;
+      openLightbox(appState.currentScanDataUrl, `${el.studentNameInput.value.trim() || 'Taranan Öğrenci'} — Optik Form (Yeşil: Doğru, Kırmızı: Yanlış, Beyaz: Boş)`);
     });
 
     el.btnCloseLightbox.addEventListener('click', () => el.lightboxModal.classList.add('hidden'));
@@ -2411,6 +2863,9 @@
 
       renderStudentOmrMatrix();
       updateLiveAnalysisCards();
+      if (appState.baseFormCanvas && appState.detectedBubbleGeometry) {
+        renderAnnotatedFormOverlay();
+      }
       notify('Örnek optik işaretleme oluşturuldu.', 'info');
     });
 
@@ -2421,10 +2876,16 @@
       if (!keepPreview) {
         appState.studentAnswers = Array(appState.savedSession.questionCount).fill(null);
         appState.studentBubbleConfidences = Array(appState.savedSession.questionCount).fill(null);
+        appState.baseFormCanvas = null;
+        appState.detectedBubbleGeometry = null;
         appState.currentScanDataUrl = null;
+        appState.lastRawScanDataUrl = null;
         el.omrScanCanvas.classList.add('hidden');
         el.emptyScanPlaceholder.classList.remove('hidden');
         el.btnZoomCurrentScan.classList.add('hidden');
+        el.btnReScanCurrentForm.classList.add('hidden');
+        el.btnToggleCornerCalib.classList.add('hidden');
+        el.cornerCalibPanel.classList.add('hidden');
         el.scanQualityPill.classList.add('hidden');
         el.scanFeedbackMsg.textContent = 'Hazır. Seçili sınav şablonuna göre optik matris otomatik hizalanacaktır.';
         renderStudentOmrMatrix();
